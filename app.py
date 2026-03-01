@@ -234,42 +234,76 @@ def main():
 
     else:
         # Landing page
-        st.info("👈 Enter your details in the sidebar and click **'Predict Colleges'**")
-
-        st.markdown("---")
-        st.subheader("📊 Dataset Overview")
-
-        col1, col2, col3, col4 = st.columns(4)
-        with col1:
-            st.metric("Total Records", f"{len(df):,}")
-        with col2:
-            st.metric("Unique Colleges", df['college_name'].nunique())
-        with col3:
-            st.metric("Years Covered", f"{df['year'].min()}-{df['year'].max()}")
-        with col4:
-            if 'college_tier' in df.columns:
-                tier_counts = df['college_tier'].value_counts()
-                st.metric("College Types", f"{len(tier_counts)} types")
-
-        # Breakdown
-        st.markdown("#### College Breakdown")
-        if 'college_tier' in df.columns:
-            tier_data = df.groupby('college_tier')['college_name'].nunique().reset_index()
-            tier_data.columns = ['Type', 'Count']
-            st.dataframe(tier_data, use_container_width=True, hide_index=True)
+        st.info("👈 Enter your details in the sidebar and click **'Predict Colleges'** to get started!")
 
         st.markdown("---")
 
-        # How it works
-        st.subheader("ℹ️ How It Works")
+        # --- Goal ---
+        st.subheader("🎯 Goal")
         st.markdown("""
-        1. **Enter your ranks** — Both CRL and Category-specific rank for JEE Main and/or Advanced
-        2. **Select filters** — Category, gender, state, quota, preferred branches
-        3. **Get predictions** — We analyze 2023+2024 cutoff trends to predict 2026 cutoffs
-        4. **Emoji confidence** — 🟢 Safe, 🟡 Target, 🔴 Dream
+        This tool helps you **find the best colleges you can get into** based on your **JEE Main / JEE Advanced rank**.
+        It analyzes real JoSAA cutoff data from previous years, predicts the expected cutoffs for 2026,
+        and matches them against your rank to show which colleges are within your reach.
 
-        > **Important:** For reserved categories (OBC/SC/ST/EWS), the cutoffs in JoSAA data are
-        > **category-specific ranks**, not CRL. So make sure you enter your category rank correctly.
+        Whether you're **General, OBC, SC, ST, or EWS** — this predictor gives you a personalized list
+        of **IITs, NITs, IIITs, and GFTIs** sorted by your chances of admission.
+        """)
+
+        st.markdown("---")
+
+        # --- How to Use ---
+        st.subheader("📖 How to Use")
+        st.markdown("""
+        1. **Select your Category** — GEN, OBC, SC, ST, EWS (with PwD options available)
+        2. **Enter your JEE Main Rank** — Provide your CRL (Common Rank List). If you're from a reserved category, also enter your category-specific rank
+        3. **Enter your JEE Advanced Rank** *(optional)* — If you appeared for JEE Advanced, enter the CRL and category rank. **IITs will only appear if you enter an Advanced rank**
+        4. **Set Filters** — Choose your gender, quota preference (AI / Home State / Other), home state, preferred branches, and college types
+        5. **Click "Predict Colleges"** — The tool will analyze cutoff trends and show your matched colleges
+
+        > **💡 Tip:** For reserved categories (OBC/SC/ST/EWS), the cutoffs in JoSAA data use
+        > **category-specific ranks**, not CRL. Make sure you enter your category rank correctly.
+        """)
+
+        st.markdown("---")
+
+        # --- Understanding Results ---
+        st.subheader("📊 Understanding Your Results")
+
+        st.markdown("#### 🟢🟡🔴 Admission Chance Indicators")
+        st.markdown("""
+        After prediction, colleges are grouped into **three tiers** based on how your rank compares to the predicted cutoff:
+
+        | Indicator | Tab | Meaning |
+        |-----------|-----|---------|
+        | 🟢 **Safe** | Green tab | Your rank is **well above** the expected cutoff. **High chance** of getting in |
+        | 🟡 **Target** | Yellow tab | Your rank is **close to** the expected cutoff. **Moderate chance** — realistic but not guaranteed |
+        | 🔴 **Dream** | Red tab | Your rank is **below or near** the expected cutoff. **Low chance** — worth trying but competitive |
+        """)
+
+        st.markdown("#### 📋 Column Descriptions")
+        st.markdown("""
+        | Column | What It Means |
+        |--------|---------------|
+        | 🎯 | Emoji showing your admission chance (🟢 Safe / 🟡 Target / 🔴 Dream) |
+        | **College** | Short name of the college (e.g., NIT Trichy, IIT Bombay) |
+        | **Branch** | The program/branch (e.g., Computer Science, Mechanical) |
+        | **Type** | College tier — IIT, NIT, IIIT, or GFTI |
+        | **Category** | The reservation category for that seat (GEN, OBC, SC, ST, EWS, etc.) |
+        | **Quota** | AI = All India quota, HOME = Home State quota, OTHER = Other State quota |
+        | **Exam** | Which exam's rank is used — JEE Main or JEE Advanced |
+        | **Your Cat Rank** | Your category-specific rank that was used for comparison |
+        | **Your CRL** | Your Common Rank List (All India) rank |
+        | **Opening Rank** | The best (lowest) rank that got admitted in previous years |
+        | **Closing Rank** | The last (highest) rank that got admitted in previous years |
+        | **Predicted Cutoff** | The tool's estimated cutoff rank for 2026 based on trend analysis |
+        | **Margin** | Difference between your rank and the predicted cutoff. **Positive = you're above cutoff** ✅, **Negative = you're below** ❌ |
+        """)
+
+        st.markdown("---")
+
+        st.markdown("""
+        > **⚠️ Disclaimer:** Predictions are based on historical JoSAA data and trend analysis.
+        > Actual cutoffs may vary. Use this as a **guidance tool**, not a guarantee.
         """)
 
 
@@ -285,9 +319,13 @@ def display_results(data, description):
 
     # Select and rename columns for display
     display_cols = [
-        'emoji', 'confidence', 'college_short', 'branch', 'college_tier',
+        'emoji',
+        # 'confidence',
+        'college_short', 'branch', 'college_tier',
         'category', 'quota', 'exam', 'your_cat_rank', 'your_crl',
-        'opening_rank', 'closing_rank', 'predicted_cutoff', 'margin', 'trend', 'tag'
+        'opening_rank', 'closing_rank', 'predicted_cutoff', 'margin',
+        # 'trend',
+        # 'tag'
     ]
 
     # Filter to only existing columns
@@ -296,7 +334,7 @@ def display_results(data, description):
 
     col_rename = {
         'emoji': '🎯',
-        'confidence': 'Conf %',
+        # 'confidence': 'Conf %',
         'college_short': 'College',
         'branch': 'Branch',
         'college_tier': 'Type',
@@ -309,8 +347,8 @@ def display_results(data, description):
         'closing_rank': 'Closing Rank',
         'predicted_cutoff': 'Predicted Cutoff',
         'margin': 'Margin',
-        'trend': 'Trend',
-        'tag': 'Status'
+        # 'trend': 'Trend',
+        # 'tag': 'Status'
     }
     display_df = display_df.rename(columns={k: v for k, v in col_rename.items() if k in display_df.columns})
 
