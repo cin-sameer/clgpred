@@ -151,8 +151,14 @@ def main():
 
     # ---------- MAIN CONTENT ----------
     if predict_btn:
+        # Fallback: if user entered CRL but not category rank, use CRL
+        if main_cat == 0 and main_crl > 0:
+            main_cat = main_crl
+        if adv_cat == 0 and adv_crl > 0:
+            adv_cat = adv_crl
+
         # Validation
-        if main_cat == 0 and adv_cat == 0:
+        if main_cat == 0 and main_crl == 0 and adv_cat == 0 and adv_crl == 0:
             st.warning("⚠️ Please enter at least one rank (JEE Main or JEE Advanced)")
             return
 
