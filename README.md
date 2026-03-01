@@ -1,0 +1,2 @@
+# CollegePredictor
+Lets Fuck Counsellers
